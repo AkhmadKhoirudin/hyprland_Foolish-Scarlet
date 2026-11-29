@@ -1,0 +1,5 @@
+# Default settings for earlyoom. This file is sourced by /bin/sh from
+# /etc/init.d/earlyoom or by systemd from earlyoom.service.
+
+# Options to pass to earlyoom
+EARLYOOM_ARGS="-r 0 -m 10,5 -s 20,10 --avoid '(^|/)(Hyprland|hyprland|waybar|uwsm|systemd|sshd|dunst|java)$' --prefer '(^|/)(firefox|chrome|chromium|code|node|python|cc1plus)$' -N /home/neko/.config/hypr/scripts/oom_notify.sh"

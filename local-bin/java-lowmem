@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export _JAVA_OPTIONS="-Xms256m -Xmx512m -XX:SoftMaxHeapSize=448m -XX:MaxGCPauseMillis=50 -XX:-UseZGC -XX:+UseG1GC -XX:-AlwaysPreTouch -XX:+UseCompactObjectHeaders -XX:+UseStringDeduplication -XX:+ParallelRefProcEnabled"
+exec /home/neko/.local/share/ElyPrismLauncher/java/java-runtime-epsilon/bin/java "$@"

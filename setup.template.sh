@@ -252,7 +252,7 @@ install_packages() {
         noto-fonts noto-fonts-emoji ttf-firacode-nerd
         pipewire wireplumber xdg-desktop-portal-hyprland
         polkit-kde-agent openssh earlyoom util-linux
-        nodejs npm bun
+        nodejs npm bun fastfetch
     )
     ((WITH_APPS)) && core+=(firefox kitty dolphin)
     install_official "${core[@]}"
@@ -308,7 +308,7 @@ install_packages() {
 # ---------------------------------------------------------------------------
 # Dotfiles ~/.config
 # ---------------------------------------------------------------------------
-USER_CONFIG_DIRS=(hypr waybar wofi environment.d systemd opencode)
+USER_CONFIG_DIRS=(hypr waybar wofi kitty environment.d systemd opencode)
 
 install_dotfiles() {
     info "Memasang dotfiles ke $TARGET_HOME/.config"
@@ -330,6 +330,10 @@ install_dotfiles() {
         [[ -f "$bin" ]] || continue
         install_user_file "$bin" "$TARGET_HOME/.local/bin/${bin##*/}" "$(stat -c '%a' "$bin")"
     done
+
+    # Fastfetch saat membuka kitty (idempotent)
+    local ff_hook='if [[ $- == *i* && -n "${KITTY_WINDOW_ID:-}" ]] && command -v fastfetch >/dev/null 2>&1; then fastfetch; fi'
+    append_line_once "$TARGET_HOME/.bashrc" "$ff_hook"
     ok "dotfiles terpasang"
 }
 
@@ -496,7 +500,7 @@ cat <<EOF
 
   Target pengguna : ${TARGET_USER} (${TARGET_HOME})
   Backup lama     : ${BACKUP_DIR}
-  Config dipasang : ~/.config/{hypr,waybar,wofi,environment.d,systemd/user}
+  Config dipasang : ~/.config/{hypr,waybar,wofi,kitty,environment.d,systemd/user}
   Screenshot      : tombol Print -> grim + slurp -> clipboard
   Memori          : vm.swappiness=100, earlyoom, browser 3G/4G, JVM 1G/3G
   SSH             : port 22 + 2222

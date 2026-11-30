@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 payload="$(mktemp)"
 trap 'rm -f "$payload"' EXIT
 
-tar -czf - hypr waybar wofi environment.d systemd system local-bin npm opencode docs | base64 -w 76 > "$payload"
+tar -czf - hypr waybar wofi kitty environment.d systemd system local-bin npm opencode docs | base64 -w 76 > "$payload"
 
 python3 - "$payload" <<'PY'
 import sys

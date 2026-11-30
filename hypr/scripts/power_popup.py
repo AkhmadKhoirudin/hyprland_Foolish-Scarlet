@@ -56,9 +56,10 @@ window {
     background-color: transparent;
 }
 .power-menu {
-    
-  
-    border-radius: 12px;
+    background-color: rgba(30, 30, 46, 0.88);
+    border: 1px solid rgba(205, 214, 244, 0.12);
+    border-radius: 14px;
+    padding: 6px;
 }
 .power-menu button,
 .power-menu button:hover,
@@ -68,13 +69,16 @@ window {
     background-color: transparent;
     background-image: none;
     box-shadow: none;
-    border: 50px;
+    border: none;
     outline: none;
     font-family: "FiraCode Nerd Font Mono", monospace;
     font-size: 13px;
-   padding: 3px 14px;
+    padding: 2px 14px;
+    margin: 2px 0;
+    border-radius: 10px;
 }
 .power-menu button:hover {
+    background-color: rgba(205, 214, 244, 0.12);
     color: #f38ba8;
 }
 """
@@ -90,7 +94,7 @@ rgba_visual = Gdk.Screen.get_default().get_rgba_visual()
 if rgba_visual is not None:
     menu_window.set_visual(rgba_visual)
 menu_window.set_decorated(False)
-menu_window.set_size_request(152, 150)
+menu_window.set_size_request(152, 185)
 menu_window.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
 
 GtkLayerShell.init_for_window(menu_window)

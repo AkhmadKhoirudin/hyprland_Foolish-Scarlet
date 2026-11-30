@@ -263,14 +263,32 @@ install_packages() {
     [[ -n "$gpu_line" ]] || { info "GPU NVIDIA tidak terdeteksi -> driver dilewati"; return 0; }
     info "GPU terdeteksi: ${gpu_line#*: }"
 
-    local -a nvpkgs
+    local -a nvpkgs=()
+    local use_nouveau=0
     if [[ -n "${NVIDIA_PKGS:-}" ]]; then
         local IFS=' '
         read -r -a nvpkgs <<< "$NVIDIA_PKGS"
-    elif [[ "$gpu_line" =~ GK[0-9]|Kepler|Fermi ]]; then
-        nvpkgs=(nvidia-470xx-dkms nvidia-470xx-utils)   # Kepler: cabang legacy
+    elif [[ "$gpu_line" =~ GK[0-9]|Kepler|Fermi|GT\ ?6[0-9]0|GTX\ ?6[0-9]0|Quadro\ ?K ]]; then
+        # Kepler/legacy: NVIDIA 470xx proprietary tidak kompatibel dengan GBM/DRM
+        # Hyprland modern (Aquamarine) -> crash initDRMFormats. Default: nouveau.
+        use_nouveau=1
+        warn "GPU Kepler/legacy terdeteksi. Driver NVIDIA 470xx sering crash di Hyprland modern."
+        warn "Default: pakai nouveau (Wayland/GBM kompatibel). Untuk paksa 470xx: NVIDIA_PKGS='nvidia-470xx-dkms nvidia-470xx-utils'"
     else
         nvpkgs=(nvidia nvidia-utils)
+    fi
+
+    if ((use_nouveau)); then
+        info "pasang stack nouveau/Mesa untuk Hyprland"
+        install_official mesa vulkan-nouveau libva-mesa-driver
+        # pastikan config modprobe NVIDIA proprietary tidak tertinggal
+        if [[ -f /etc/modprobe.d/hyperland-nvidia.conf ]] && ((!DRY_RUN)); then
+            backup_path /etc/modprobe.d/hyperland-nvidia.conf
+            root rm -f /etc/modprobe.d/hyperland-nvidia.conf
+            info "menghapus /etc/modprobe.d/hyperland-nvidia.conf (tidak cocok untuk nouveau)"
+        fi
+        ok "stack nouveau siap (setelah reboot pastikan driver kernel: nouveau)"
+        return 0
     fi
 
     install_official linux-headers
@@ -412,10 +430,17 @@ install_system_settings() {
         fi
     fi
 
-    # NVIDIA: opsi modeset untuk Wayland (hanya jika GPU NVIDIA ada)
+    # NVIDIA proprietary: opsi modeset untuk Wayland.
+    # Jangan pasang untuk Kepler/legacy (default nouveau untuk Hyprland modern).
     if ((NO_NVIDIA == 0)) && lspci 2>/dev/null | grep -qi nvidia; then
-        install_system_file "$WORKDIR/system/modprobe.d/hyperland-nvidia.conf" \
-            /etc/modprobe.d/hyperland-nvidia.conf 644
+        local gpu_line_sys
+        gpu_line_sys="$(lspci 2>/dev/null | grep -i 'vga\|3d controller' | grep -i nvidia | head -n1 || true)"
+        if [[ -n "${NVIDIA_PKGS:-}" ]] || [[ ! "$gpu_line_sys" =~ GK[0-9]|Kepler|Fermi|GT\ ?6[0-9]0|GTX\ ?6[0-9]0|Quadro\ ?K ]]; then
+            install_system_file "$WORKDIR/system/modprobe.d/hyperland-nvidia.conf" \
+                /etc/modprobe.d/hyperland-nvidia.conf 644
+        else
+            info "Lewati modprobe nvidia_drm untuk GPU Kepler/legacy (menggunakan nouveau)"
+        fi
     fi
 
     # Wrapper Firefox penghemat memori (jangan menimpa yang sudah ada)
@@ -475,12 +500,12 @@ cat <<EOF
   Screenshot      : tombol Print -> grim + slurp -> clipboard
   Memori          : vm.swappiness=100, earlyoom, browser 3G/4G, JVM 1G/3G
   SSH             : port 22 + 2222
-  NVIDIA          : $(if ((NO_NVIDIA)); then echo 'dilewati'; else echo 'cek NVIDIA-STATE.md'; fi)
+  NVIDIA          : $(if ((NO_NVIDIA)); then echo 'dilewati'; else echo 'cek NVIDIA-STATE.md (Kepler default: nouveau)'; fi)
   Dev tools       : $(if ((NO_DEVTOOLS)); then echo 'dilewati'; else echo "nodejs + npm + bun + opencode ${OPENCODE_VERSION:-2.4.2}"; fi)
 
 Langkah berikutnya:
   - Logout/login (atau reboot) agar Waybar, dunst dan sysctl benar-benar aktif.
   - Jangan lupa pasang kunci SSH ke ~/.ssh/authorized_keys bila mau login tanpa sandi.
-  - Cek driver dengan: nvidia-smi
+  - Cek driver: nvidia-smi (NVIDIA proprietary) atau lspci -k -d ::0300 (nouveau)
 
 EOF

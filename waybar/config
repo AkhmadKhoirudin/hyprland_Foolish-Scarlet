@@ -1,14 +1,14 @@
 {
     "layer": "top", // Waybar at top layer
     "position": "top", // Waybar position (top|bottom|left|right)
-    "height": 54, // Waybar height (to be removed for auto height)
+    "height": 34, // Waybar height (to be removed for auto height)
     // "width": 1280, // Waybar width
-    "spacing": 5, // Gaps between modules (4px)
+    "spacing": 5, // Gaps between modules
     // Choose the order of the modules
     // "margin-left":25,
     // "margin-right":25,
-    "margin-bottom":-11,
-    //"margin-top":5,
+    "margin-bottom": -3,
+    "margin-top": 0,
     "modules-left": ["hyprland/workspaces"],
     "modules-right": ["network", "custom/system","pulseaudio","clock","custom/power"],
     "modules-center": ["custom/dynamic_pill"],

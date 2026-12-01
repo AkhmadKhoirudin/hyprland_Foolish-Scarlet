@@ -25,6 +25,18 @@ dijalankan langsung dari GitHub.
 
 ---
 
+## 📸 Tampilan
+
+| Desktop | Wofi |
+|---|---|
+| ![Tampilan desktop](hasil.png) | ![Wofi launcher](wofi.png) |
+
+| Kalender | Power Menu |
+|---|---|
+| ![Popup kalender](date.png) | ![Power menu](power.png) |
+
+---
+
 ## 🚀 Instalasi cepat
 
 Uji dulu tanpa mengubah apa pun:

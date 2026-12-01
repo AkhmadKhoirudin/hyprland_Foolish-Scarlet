@@ -57,6 +57,8 @@ local menu = "wofi --show drun"
 
 hl.on("hyprland.start", function()
     hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1")
+    hl.exec_cmd("awww-daemon")
+    hl.exec_cmd("sleep 1 && awww img /home/neko/.config/hypr/wallpapers/sparkel.jpg")
 end)
 
 

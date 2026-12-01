@@ -247,12 +247,12 @@ install_packages() {
     command -v pacman >/dev/null 2>&1 || { warn "pacman tidak ditemukan -> lewati paket"; return 0; }
 
     local -a core=(
-        hyprland waybar wofi grim slurp playerctl dunst
+        hyprland waybar wofi awww grim slurp playerctl dunst
         gtk3 gtk-layer-shell python-gobject brightnessctl
         noto-fonts noto-fonts-emoji ttf-firacode-nerd
         pipewire wireplumber xdg-desktop-portal-hyprland
-        polkit-kde-agent openssh earlyoom util-linux
-        nodejs npm bun fastfetch
+        polkit-kde-agent openssh earlyoom util-linux zram-generator
+        nodejs npm bun fastfetch code
     )
     ((WITH_APPS)) && core+=(firefox kitty dolphin)
     install_official "${core[@]}"
@@ -361,6 +361,12 @@ install_devtools() {
     # Sama seperti mesin sumber: npm prefix & PATH global
     append_line_once "$TARGET_HOME/.npmrc" 'prefix=~/.npm-global'
     append_line_once "$TARGET_HOME/.bashrc" 'export PATH="$HOME/.npm-global/bin:$PATH"'
+    export PATH="$TARGET_HOME/.npm-global/bin:$PATH"
+
+    if ! command -v npm >/dev/null 2>&1; then
+        warn "npm tidak ditemukan -> lewati instalasi OpenCode/plugin npm"
+        return 0
+    fi
 
     info "pasang @opencode/cli@${version} ke ~/.npm-global"
     ((DRY_RUN)) && { ok "dry-run: npm install -g @opencode/cli@${version}"; return 0; }
@@ -379,8 +385,12 @@ install_devtools() {
     # Bangun ulang plugin dari package.json (node_modules tidak disimpan di repo)
     if [[ -f "$TARGET_HOME/.config/opencode/package.json" ]]; then
         info "pasang plugin OpenCode dari package.json"
-        as_user env HOME="$TARGET_HOME" npm install --prefix "$TARGET_HOME/.config/opencode" >/dev/null 2>&1 \
-            || warn "gagal memasang plugin OpenCode"
+        if as_user env HOME="$TARGET_HOME" PATH="$TARGET_HOME/.npm-global/bin:$PATH" \
+            npm install --prefix "$TARGET_HOME/.config/opencode" >/dev/null 2>&1; then
+            ok "plugin OpenCode terpasang"
+        else
+            warn "gagal memasang plugin OpenCode"
+        fi
     fi
 
     # service.json asli mengandung password -> jangan disimpan di repo publik
@@ -399,19 +409,22 @@ install_system_settings() {
     ((NO_SYSTEM)) && { info "lewati pengaturan sistem (--no-system)"; return 0; }
     command -v systemctl >/dev/null 2>&1 || { warn "systemctl tidak ada"; return 0; }
 
-    # Memori: swappiness + earlyoom + notifikasi OOM
+    # Memori: swappiness + earlyoom + notifikasi OOM + zram
     install_system_file "$WORKDIR/system/sysctl.d/99-memory.conf" \
         /etc/sysctl.d/99-memory.conf 644
     install_system_file "$WORKDIR/system/earlyoom.default" \
         /etc/default/earlyoom 644
     install_system_file "$WORKDIR/system/systemd/system/earlyoom.service.d/override.conf" \
         /etc/systemd/system/earlyoom.service.d/override.conf 644
+    install_system_file "$WORKDIR/system/systemd/zram-generator.conf" \
+        /etc/systemd/zram-generator.conf 644
     if ((DRY_RUN)); then
         info "dry-run: sysctl --system; systemctl enable --now earlyoom"
     else
         root sysctl --system >/dev/null 2>&1 || warn "sysctl --system gagal (berlaku setelah reboot)"
         root systemctl daemon-reload >/dev/null 2>&1 || true
         root systemctl enable --now earlyoom.service >/dev/null 2>&1 || warn "earlyoom gagal diaktifkan"
+        root systemctl start systemd-zram-setup@zram0.service >/dev/null 2>&1 || true
     fi
 
     # SSH server (port 22 + 2222)
@@ -502,10 +515,10 @@ cat <<EOF
   Backup lama     : ${BACKUP_DIR}
   Config dipasang : ~/.config/{hypr,waybar,wofi,kitty,environment.d,systemd/user}
   Screenshot      : tombol Print -> grim + slurp -> clipboard
-  Memori          : vm.swappiness=100, earlyoom, browser 3G/4G, JVM 1G/3G
+  Memori          : vm.swappiness=100, earlyoom, zram (zstd), browser 3G/4G, JVM 1G/3G
   SSH             : port 22 + 2222
   NVIDIA          : $(if ((NO_NVIDIA)); then echo 'dilewati'; else echo 'cek NVIDIA-STATE.md (Kepler default: nouveau)'; fi)
-  Dev tools       : $(if ((NO_DEVTOOLS)); then echo 'dilewati'; else echo "nodejs + npm + bun + opencode ${OPENCODE_VERSION:-2.4.2}"; fi)
+  Dev tools       : $(if ((NO_DEVTOOLS)); then echo 'dilewati'; else echo "nodejs + npm + bun + code + opencode ${OPENCODE_VERSION:-2.4.2}"; fi)
 
 Langkah berikutnya:
   - Logout/login (atau reboot) agar Waybar, dunst dan sysctl benar-benar aktif.

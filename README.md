@@ -128,9 +128,6 @@ mesin tujuan. File lama dicadangkan ke
 
 - **SSH**: port `22` dan `2222` akan terbuka. Tambahkan public key ke
   `~/.ssh/authorized_keys` dan sesuaikan firewall. Pakai `--no-ssh` bila perlu.
-- **OpenCode**: `service.json` asli berisi password plaintext, **sengaja tidak
-  disimpan di repo**. Installer membuat password acak 32 karakter dengan izin
-  `600`. `node_modules/` juga tidak ikut; dibangun ulang dari `package-lock.json`.
 - **NVIDIA**: saat backup dibuat hanya `linux-firmware-nvidia` yang ada. Driver
   legacy 470xx perlu DKMS + `linux-headers`, jadi butuh sudo dan beberapa menit.
 

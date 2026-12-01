@@ -3,7 +3,7 @@
 # setup.sh — installer otomatis dotfiles Hyprland (AkhmadKhoirudin)
 # ----------------------------------------------------------------------------
 # Pemakaian:
-#   bash <(curl -s https://raw.githubusercontent.com/AkhmadKhoirudin/waybar_desain/main/setup.sh)
+#   bash <(curl -s https://raw.githubusercontent.com/AkhmadKhoirudin/hyprland_Foolish-Scarlet/main/setup.sh)
 #
 # Opsi:
 #   --user-only       hanya pasang dotfiles ( ~/.config ), tanpa /etc & paket
@@ -42,7 +42,7 @@ usage() {
 setup.sh — installer otomatis dotfiles Hyprland (AkhmadKhoirudin)
 
 Pemakaian:
-  bash <(curl -s https://raw.githubusercontent.com/AkhmadKhoirudin/waybar_desain/main/setup.sh)
+  bash <(curl -s https://raw.githubusercontent.com/AkhmadKhoirudin/hyprland_Foolish-Scarlet/main/setup.sh)
 
 Opsi:
   --user-only       hanya pasang dotfiles (~/.config), tanpa paket & /etc
@@ -42120,7 +42120,7 @@ install_system_settings() {
 
     # Dokumen kondisi driver saat backup
     install_user_file "$WORKDIR/docs/NVIDIA-STATE.md" \
-        "$TARGET_HOME/.config/waybar_desain/NVIDIA-STATE.md" 644
+        "$TARGET_HOME/.config/hyprland_Foolish-Scarlet/NVIDIA-STATE.md" 644
 
     # Aktifkan user service yang dipakai (abaikan bila belum ada sesi grafis)
     local unit

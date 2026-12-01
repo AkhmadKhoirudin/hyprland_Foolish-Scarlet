@@ -42,13 +42,13 @@ dijalankan langsung dari GitHub.
 Uji dulu tanpa mengubah apa pun:
 
 ```bash
-bash <(curl -s https://raw.githubusercontent.com/AkhmadKhoirudin/waybar_desain/main/setup.sh) --dry-run
+bash <(curl -s https://raw.githubusercontent.com/AkhmadKhoirudin/hyprland_Foolish-Scarlet/main/setup.sh) --dry-run
 ```
 
 Lalu install penuh:
 
 ```bash
-bash <(curl -s https://raw.githubusercontent.com/AkhmadKhoirudin/waybar_desain/main/setup.sh)
+bash <(curl -s https://raw.githubusercontent.com/AkhmadKhoirudin/hyprland_Foolish-Scarlet/main/setup.sh)
 ```
 
 > `setup.sh` **mandiri**: seluruh konfigurasi sudah ditanam di dalam file
@@ -82,7 +82,7 @@ NVIDIA_PKGS="nvidia-open nvidia-utils"       # paksa paket driver lain
 ## 📁 Struktur repository
 
 ```
-waybar_desain/
+hyprland_Foolish-Scarlet/
 ├── hypr/                 hyprland.lua + scripts/ (screenshot, power, OOM, dynamic pill)
 ├── waybar/               config + style.css
 ├── wofi/                 config + style.css + menu + menu.css

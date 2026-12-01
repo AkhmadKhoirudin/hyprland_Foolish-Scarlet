@@ -1,4 +1,4 @@
-# waybar_desain
+# hyprland — Foolish Scarlet
 
 ![Arch Linux](https://img.shields.io/badge/OS-Arch%20Linux-1793D1?logo=archlinux&logoColor=white)
 ![Hyprland](https://img.shields.io/badge/WM-Hyprland%20Lua-11111b?logo=hyprland&logoColor=white)
